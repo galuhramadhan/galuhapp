@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Hapus Konsumen</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input { display: block; margin: 10px 0; padding: 8px; width: 250px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    .result { margin-top: 15px; }
+  </style>
+</head>
+<body>
+  <h2>Hapus Konsumen</h2>
+
+  <form id="form">
+    <input name="code" placeholder="Masukkan kode konsumen" required>
+    <button type="submit">Hapus</button>
+  </form>
+
+  <div class="result" id="result"></div>
+
+  <p><a href="index.html">← Kembali ke Data Konsumen</a></p>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxvZ-U8UDEUZu5YWzwAcE3KDSAz9kLBy8SHU4FhyefM1GziWeVFhNLDfwqvW5XIE0N5/exec";
+
+    document.querySelector("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = e.target.code.value.trim();
+
+      if (!code) return alert("Masukkan kode konsumen dulu!");
+
+      if (!confirm(`Yakin ingin menghapus data dengan kode "${code}"?`)) return;
+
+      try {
+        const res = await fetch(`${scriptURL}?code=${code}`, { method: "DELETE" });
+        const text = await res.text();
+
+        if (text.includes("DELETED")) {
+          document.querySelector("#result").innerHTML = `<p style="color:green;">✅ Data dengan kode ${code} berhasil dihapus!</p>`;
+          e.target.reset();
+        } else if (text.includes("NOT_FOUND")) {
+          document.querySelector("#result").innerHTML = `<p style="color:red;">❌ Data dengan kode ${code} tidak ditemukan!</p>`;
+        } else {
+          document.querySelector("#result").innerHTML = `<p style="color:red;">⚠️ Terjadi kesalahan. Coba lagi!</p>`;
+        }
+      } catch (err) {
+        console.error(err);
+        document.querySelector("#result").innerHTML = `<p style="color:red;">🚨 Gagal koneksi ke server!</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

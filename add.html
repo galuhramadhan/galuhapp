@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Tambah Konsumen</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, select { display: block; margin: 10px 0; padding: 8px; width: 250px; }
+    button { padding: 8px 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Tambah Konsumen</h2>
+  <form id="form">
+    <input name="code" placeholder="Kode" required>
+    <input name="nama" placeholder="Nama" required>
+    <input name="jenis" placeholder="Jenis" required>
+    <input name="jumlah" placeholder="Jumlah" type="number" required>
+    <select name="pembayaran">
+      <option>Lunas</option>
+      <option>Belum</option>
+    </select>
+    <button type="submit">Simpan</button>
+  </form>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxvZ-U8UDEUZu5YWzwAcE3KDSAz9kLBy8SHU4FhyefM1GziWeVFhNLDfwqvW5XIE0N5/exec";
+
+    document.querySelector("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        code: form.code.value,
+        nama: form.nama.value,
+        jenis: form.jenis.value,
+        jumlah: form.jumlah.value,
+        pembayaran: form.pembayaran.value,
+      };
+
+      try {
+        const res = await fetch(scriptURL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+        const text = await res.text();
+        console.log("Respon server:", text);
+
+        if (text.includes("ADDED")) {
+          alert("✅ Data berhasil ditambahkan!");
+          window.location.href = "index.html";
+        } else {
+          alert("❌ Gagal menambahkan data. Coba lagi!");
+        }
+      } catch (err) {
+        console.error(err);
+        alert("⚠️ Gagal koneksi ke server!");
+      }
+    });
+  </script>
+</body>
+</html>

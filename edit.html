@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Konsumen</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    input, select { display: block; margin: 10px 0; padding: 8px; width: 250px; }
+    button { padding: 8px 12px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h2>Edit Konsumen</h2>
+  <form id="form">
+    <input name="code" placeholder="Kode" readonly>
+    <input name="nama" placeholder="Nama">
+    <input name="jenis" placeholder="Jenis">
+    <input name="jumlah" type="number" placeholder="Jumlah">
+    <input name="total" type="number" placeholder="Total">
+    <select name="pembayaran">
+      <option>Lunas</option>
+      <option>Belum</option>
+    </select>
+    <button type="submit">Simpan Perubahan</button>
+  </form>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxvZ-U8UDEUZu5YWzwAcE3KDSAz9kLBy8SHU4FhyefM1GziWeVFhNLDfwqvW5XIE0N5/exec";
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+
+    async function loadData() {
+      const res = await fetch(scriptURL);
+      const data = await res.json();
+      const konsumen = data.find(d => d.code === code);
+      if (!konsumen) return alert("Data tidak ditemukan!");
+      const f = document.querySelector("#form");
+      f.code.value = konsumen.code;
+      f.nama.value = konsumen.nama;
+      f.jenis.value = konsumen.jenis;
+      f.jumlah.value = konsumen.jumlah;
+      f.total.value = konsumen.total;
+      f.pembayaran.value = konsumen.pembayaran;
+    }
+
+    document.querySelector("#form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const data = {
+        code: form.code.value,
+        nama: form.nama.value,
+        jenis: form.jenis.value,
+        jumlah: form.jumlah.value,
+        total: form.total.value,
+        status: true,
+      };
+
+      const res = await fetch(scriptURL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const text = await res.text();
+      if (text.includes("UPDATED")) {
+        alert("✅ Data berhasil diperbarui!");
+        window.location.href = "index.html";
+      } else alert("❌ Gagal memperbarui data!");
+    });
+
+    loadData();
+  </script>
+</body>
+</html>

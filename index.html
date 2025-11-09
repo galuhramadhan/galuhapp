@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Konsumen</title>
+  <style>
+    body { font-family: Arial; margin: 20px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #f4f4f4; }
+    a { text-decoration: none; color: blue; }
+  </style>
+</head>
+<body>
+  <h2>📋 Data Konsumen</h2>
+  <a href="add.html">Tambah</a>
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th><th>Nama</th><th>Jenis</th><th>Jumlah</th>
+        <th>Total</th><th>Pembayaran</th><th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody id="data-body"></tbody>
+  </table>
+
+  <script>
+    const scriptURL = "https://script.google.com/macros/s/AKfycbxvZ-U8UDEUZu5YWzwAcE3KDSAz9kLBy8SHU4FhyefM1GziWeVFhNLDfwqvW5XIE0N5/exec";
+
+    async function loadData() {
+      const res = await fetch(scriptURL);
+      const data = await res.json();
+      const tbody = document.querySelector("#data-body");
+      tbody.innerHTML = "";
+      data.forEach(d => {
+        const row = `
+          <tr>
+            <td>${d.code}</td>
+            <td>${d.nama}</td>
+            <td>${d.jenis}</td>
+            <td>${d.jumlah}</td>
+            <td>${d.total}</td>
+            <td>${d.pembayaran}</td>
+            <td>
+              <a href="edit.html?code=${d.code}">Edit</a> |
+              <a href="#" onclick="hapus('${d.code}')">Hapus</a>
+            </td>
+          </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    async function hapus(code) {
+      if (confirm("Yakin hapus data ini?")) {
+        const res = await fetch(`${scriptURL}?code=${code}`, { method: "DELETE" });
+        const text = await res.text();
+        if (text.includes("DELETED")) {
+          alert("✅ Data terhapus!");
+          loadData();
+        } else alert("❌ Gagal hapus data!");
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
